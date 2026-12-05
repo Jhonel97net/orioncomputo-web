@@ -30,24 +30,28 @@ Prototipo funcional de tienda virtual de componentes de cómputo, almacenamiento
 
 ---
 
-## Requisitos Previos
+## Requisitos Previos en cada PC
 
 * **Node.js** (versión LTS instalada).
-* **XAMPP** (con el módulo **MySQL** activo).
+* **XAMPP** (con el módulo **MySQL** en ejecución).
 * **Visual Studio Code** y **Git**.
+
+> **Nota importante sobre la base de datos:** Como XAMPP funciona de manera local en cada computadora, el repositorio no incluye una base de datos preinstalada. Cada integrante debe crear la base vacía `orioncomputo_db` en su propio `phpMyAdmin`; luego, los comandos de Prisma (`db push` y `seed.ts`) crearán automáticamente las 5 tablas y cargarán los 20 productos de Deltron.
 
 ---
 
 ## Guía de Instalación Local (Paso a Paso)
 
-### 1. Crear la base de datos en XAMPP
-1. Abre el **Panel de Control de XAMPP** e inicia **Apache** y **MySQL**.
-2. Entra a `http://localhost/phpmyadmin`, haz clic en **Nueva** y crea una base de datos llamada:
+### Paso 1: Crear la base de datos en XAMPP
+1. Abre el **Panel de Control de XAMPP** y haz clic en **Start** en **Apache** y **MySQL**.
+2. Entra en tu navegador a `http://localhost/phpmyadmin`.
+3. Haz clic en **Nueva** (New), escribe como nombre exacto:
    ```text
    orioncomputo_db
    ```
+   y haz clic en **Crear**.
 
-### 2. Clonar el repositorio
+### Paso 2: Clonar el repositorio en tu computadora
 Abre **Git Bash** en la carpeta donde guardas tus proyectos y ejecuta:
 ```bash
 git clone [https://github.com/Jhonel97net/orioncomputo-web.git](https://github.com/Jhonel97net/orioncomputo-web.git)
@@ -55,27 +59,36 @@ cd orioncomputo-web
 code .
 ```
 
-### 3. Configurar la variable de entorno (`.env`)
-En la raíz del proyecto (junto a `package.json`), crea un archivo llamado **`.env`** y pega esta línea:
+### Paso 3: Crear el archivo de conexión (`.env`)
+En Visual Studio Code, crea un archivo nuevo en la raíz del proyecto (al mismo nivel que `package.json`) llamado **`.env`** y pega esta línea:
 ```env
 DATABASE_URL="mysql://root:@localhost:3306/orioncomputo_db"
 ```
 *(Si tu usuario `root` de XAMPP tiene contraseña, escríbela después de los dos puntos: `mysql://root:tu_clave@localhost:3306/orioncomputo_db`).*
 
-### 4. Instalar dependencias, crear tablas y cargar el catálogo
-Abre la terminal integrada de VS Code (`Ctrl + ñ`) y ejecuta estos comandos en orden:
+### Paso 4: Instalar paquetes, crear tablas y cargar los 20 productos
+Abre la terminal integrada de VS Code (`Ctrl + ñ`) y ejecuta estos tres comandos uno por uno:
 ```bash
 npm install
 npx prisma db push
 npx tsx prisma/seed.ts
 ```
-*(Verificación: La consola mostrará `Seed completado: 20 productos de Deltron y 4 reglas de compatibilidad cargados`).*
+*(Verificación: Al finalizar el último comando verás `Seed completado: 20 productos de Deltron y 4 reglas de compatibilidad cargados`).*
 
-### 5. Levantar el sistema
+### Paso 5: Iniciar el servidor web
+En la misma terminal de VS Code ejecuta:
 ```bash
 npm run dev
 ```
-Abre tu navegador en **`http://localhost:3000`**.
+Abre tu navegador y entra a **`http://localhost:3000`**.
+
+---
+
+## Solución Rápida de Problemas Comunes
+
+* **Error `Can't reach database server at localhost:3306`:** Verifica que el módulo **MySQL** esté encendido (en verde) en el Panel de Control de XAMPP antes de ejecutar `npx prisma db push`.
+* **Error de conexión por contraseña en MySQL:** Revisa que la clave en `.env` coincida con la de tu `phpMyAdmin` (por defecto en XAMPP va vacía).
+* **Puerto 3000 ocupado:** Si ya tienes otro proyecto corriendo en el puerto 3000, Next.js abrirá automáticamente `http://localhost:3001` (revisa la URL exacta que muestra la terminal).
 
 ---
 
