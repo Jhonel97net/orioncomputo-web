@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Producto {
+  id                   Int      @id @default(autoincrement())
+  codigoInterno        String   @unique
+  codigoDeltron        String?
+  nombre               String
+  categoria            String
+  margen               Decimal  @db.Decimal(5, 2)
+  costoNeto            Decimal  @db.Decimal(10, 2)
+  ventaNeta            Decimal  @db.Decimal(10, 2)
+  precioFinal          Decimal  @db.Decimal(10, 2)
+  stockTrujillo        Int      @default(0)
+  activoEnCatalogo     Boolean  @default(true)
+  interfaz             String?
+  formato              String?
+  garantiaMeses        Int      @default(12)
+  ultimaSincronizacion DateTime @default(now())
+
+  detallesPedido       DetallePedido[]
+}
+
+model ReglaCompatibilidad {
+  id                Int    @id @default(autoincrement())
+  modeloEquipo      String
+  tipoComponente    String
+  interfazSoportada String
+  formatoSoportado  String
+  observacion       String
+}
+
+model Pedido {
+  id                    Int      @id @default(autoincrement())
+  codigoPedido          String   @unique
+  clienteNombre         String
+  clienteTelefono       String
+  clienteEmail          String
+  zonaEntrega           String
+  tipoComprobante       String   @default("BOLETA")
+  documentoCliente      String?
+  promesaEntrega        String
+  requiereInstalacion   Boolean  @default(false)
+  subtotalNeto          Decimal  @db.Decimal(10, 2)
+  igvTotal              Decimal  @db.Decimal(10, 2)
+  costoEnvioFinal       Decimal  @db.Decimal(10, 2)
+  costoInstalacionFinal Decimal  @db.Decimal(10, 2)
+  totalPagado           Decimal  @db.Decimal(10, 2)
+  estado                String   @default("PAGADO")
+  numeroSerieVerificado String?
+  canalOrigen           String   @default("DIRECTO")
+  creadoEn              DateTime @default(now())
+
+  detalles              DetallePedido[]
+}
+
+model DetallePedido {
+  id             Int      @id @default(autoincrement())
+  pedidoId       Int
+  productoId     Int
+  cantidad       Int
+  precioUnitario Decimal  @db.Decimal(10, 2)
+
+  pedido         Pedido   @relation(fields: [pedidoId], references: [id])
+  producto       Producto @relation(fields: [productoId], references: [id])
+}
+
+model EventoAnalitica {
+  id       Int      @id @default(autoincrement())
+  nombre   String
+  detalle  String
+  valorPen Decimal? @db.Decimal(10, 2)
+  creadoEn DateTime @default(now())
+}
